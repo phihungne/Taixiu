@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tài Xỉu – Full Screen</title>
+<style>
+    body {
+        background: #111;
+        font-family: Arial;
+        color: white;
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    h1 {
+        margin-top: 20px;
+        font-size: 40px;
+        text-shadow: 0 0 10px #ff0066;
+    }
+
+    #gameBox {
+        width: 95vw;
+        max-width: 600px;
+        margin-top: 20px;
+        padding: 25px;
+        background: #222;
+        border-radius: 20px;
+        box-shadow: 0 0 25px #ff0066;
+        text-align: center;
+    }
+
+    button {
+        padding: 15px 25px;
+        margin: 10px;
+        border: none;
+        border-radius: 12px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    #taiBtn { background: #ff0066; }
+    #xiuBtn { background: #0099ff; }
+
+    button:hover {
+        transform: scale(1.1);
+    }
+
+    #result {
+        font-size: 24px;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+
+    #history {
+        margin-top: 20px;
+        padding: 15px;
+        background: #333;
+        border-radius: 12px;
+        height: 200px;
+        overflow-y: auto;
+        text-align: left;
+        font-size: 18px;
+    }
+
+    .diceBox {
+        font-size: 55px;
+        letter-spacing: 25px;
+        margin: 20px 0;
+    }
+
+    input {
+        padding: 15px;
+        width: 80%;
+        max-width: 280px;
+        border-radius: 12px;
+        border: none;
+        margin-top: 15px;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    #moneyBox {
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎲 TÀI XỈU – Hùng Casino 🎲</h1>
+
+<div id="gameBox">
+
+    <div id="moneyBox">💰 Tiền hiện có: <span id="money">10000</span></div>
+
+    <input id="bet" type="number" placeholder="Nhập số tiền cược">
+
+    <div>
+        <button id="taiBtn" onclick="choose('tai')">TÀI</button>
+        <button id="xiuBtn" onclick="choose('xiu')">XỈU</button>
+    </div>
+
+    <div class="diceBox" id="dice">⚀ ⚀ ⚀</div>
+
+    <button onclick="play()" style="background:#00cc66;">🎯 QUAY</button>
+    <button onclick="resetMoney()" style="background:#ffbb00;">↻ Reset tiền</button>
+
+    <div id="result"></div>
+
+    <div id="history"></div>
+
+</div>
+
+<script>
+let betType = "";
+let money = 10000;
+
+function choose(type){
+    betType = type;
+    if(type === "tai"){
+        document.getElementById("result").innerHTML = "Bạn chọn: <b>TÀI</b>";
+    } else {
+        document.getElementById("result").innerHTML = "Bạn chọn: <b>XỈU</b>";
+    }
+}
+
+function play() {
+    let bet = Number(document.getElementById("bet").value);
+    if(bet <= 0 || isNaN(bet)){
+        alert("Nhập tiền cược hợp lệ!");
+        return;
+    }
+
+    if(bet > money){
+        alert("Không đủ tiền!");
+        return;
+    }
+
+    if(betType === ""){
+        alert("Chọn TÀI hoặc XỈU trước!");
+        return;
+    }
+
+    // random xúc xắc
+    let d1 = Math.floor(Math.random() * 6) + 1;
+    let d2 = Math.floor(Math.random() * 6) + 1;
+    let d3 = Math.floor(Math.random() * 6) + 1;
+
+    document.getElementById("dice").innerHTML = convert(d1) + " " + convert(d2) + " " + convert(d3);
+
+    let sum = d1 + d2 + d3;
+    let kq = "";
+
+    if(sum >= 11 && sum <= 17) kq = "tai";
+    else kq = "xiu";
+
+    if(kq === betType){
+        money += bet;
+        document.getElementById("result").innerHTML = `Kết quả: ${sum} → <b>THẮNG +${bet}</b>`;
+    } else {
+        money -= bet;
+        document.getElementById("result").innerHTML = `Kết quả: ${sum} → <b>THUA -${bet}</b>`;
+    }
+
+    document.getElementById("money").innerText = money;
+
+    // thêm lịch sử
+    let his = document.getElementById("history");
+    his.innerHTML = `<div>🎲 ${d1}-${d2}-${d3} = ${sum} (${kq.toUpperCase()})</div>` + his.innerHTML;
+}
+
+function convert(n){
+    return ["⚀","⚁","⚂","⚃","⚄","⚅"][n-1];
+}
+
+function resetMoney(){
+    money = 10000;
+    document.getElementById("money").innerText = money;
+    document.getElementById("result").innerHTML = "Đã reset tiền!";
+}
+</script>
+
+</body>
+</html>
